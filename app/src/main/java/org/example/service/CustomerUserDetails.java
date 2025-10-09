@@ -1,17 +1,33 @@
 package org.example.service;
 
-import org.example.entities.UserRoles;
+import org.example.entities.UserInfo;
+import org.example.entities.UserRole;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class CustomerUserDetails extends UserRoles implements UserDetails {
+public class CustomerUserDetails extends UserRole implements UserDetails {
 
+    private String username;
+    private String password;
+    Collection<? extends GrantedAuthority> authorities;
+
+    public CustomerUserDetails(UserInfo userInfo){
+        this.username = userInfo.getUsername();
+        this.password = userInfo.getPassword();
+        List<GrantedAuthority> auths = new ArrayList<>();
+        for(UserRole userRole : userInfo.getRoles()){
+            auths.add(new SimpleGrantedAuthority(userRole.getName().toUpperCase()));
+        }
+        this.authorities = auths;
+    }
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return authorities;
     }
 
     @Override
